@@ -105,10 +105,10 @@
   function topic(id) {
     const t = TOPIC[id]; if (!t) return learn(); const L = topicLearned(t), z = quizOf(t), miss = t.step.needs.map(k => TOPIC[k]).filter(x => !topicLearned(x)), first = t.lessons.find(l => !learned(l.id)), left = t.lessons.length - doneIn(t);
     return page(`${back("#learn", "Learn")}<h1>${esc(t.name)}</h1><p class="intro">${esc(t.step.why)}</p>
-      ${first ? `<a class="btn main" href="#lesson-${first.id}">${doneIn(t) ? "Continue" : "Start this topic"}</a>` : `<a class="btn ${topicDone(t) ? "" : "main"}" href="#quiz-${t.id}">${z.best !== undefined ? "Take the quiz again" : "Take the topic quiz"}</a>`}
+      ${first ? `<a class="btn main" href="#lesson-${first.id}">${doneIn(t) ? "Continue the lessons" : "Start this topic"}</a>` : `<a class="btn ${topicDone(t) ? "" : "main"}" href="#quiz-${t.id}">${z.best !== undefined ? "Take the quiz again" : "Take the topic quiz"}</a>`}
       ${miss.length ? `<p class="after" style="margin:.75rem 0 0">This topic is easier after ${miss.map(x => `<a href="#topic-${x.id}">${esc(x.name)}</a>`).join(" and ")}.</p>` : ""}
       <h2>Lessons</h2>${list(t.lessons.map(l => row({ href: "#lesson-" + l.id, lead: ring(0, learned(l.id)), title: esc(l.name) + (learned(l.id) ? `<span class="vh">, learned</span>` : ""), sub: esc(l.idea) })), "rings", "ol")}
-      <h2>Quiz</h2>${list([row({ href: L ? "#quiz-" + t.id : "", lead: ring(0, topicDone(t)), title: "Topic quiz", sub: L ? z.best !== undefined ? `Your best is ${z.best} percent. You need 85 to pass.` : "Up to 10 questions. You need 85 percent to pass." : `Opens after you learn ${plural(left, "more lesson")}`, end: L ? "" : ico("lock") })], "rings")}
+      <h2>Quiz</h2>${list([row({ href: L ? "#quiz-" + t.id : "", lead: L ? ring(0, topicDone(t)) : "", title: "Topic quiz", sub: L ? z.best !== undefined ? `Your best is ${z.best} percent. You need 85 to pass.` : "Up to 10 questions. You need 85 percent to pass." : `Opens after you learn ${plural(left, "more lesson")}`, end: L ? "" : ico("lock") })], "rings")}
       <h2>After this topic</h2><p>${esc(t.step.then)}</p><p>To go deeper, read ${esc(t.read)}.</p>
       <p class="fine">The official outline calls this "${esc(t.official)}." It's part of ${esc(DOMAINS[t.dom - 1].name.toLowerCase())}, which is ${DOMAINS[t.dom - 1].pct} percent of the test.</p>`);
   }
@@ -149,7 +149,7 @@
     return page(`<h1>Quiz</h1>${next(card)}
       <h2>Topic quizzes</h2>${list(ORDER.map(t => { const L = topicLearned(t), z = quizOf(t); return row({ href: (L ? "#quiz-" : "#topic-") + t.id, lead: ring(frac(t), topicDone(t)), title: esc(t.name), end: L ? z.best !== undefined ? `${z.best}%` : "Ready" : ico("lock") + `<span class="vh">Closed</span>`, go: L && !topicDone(t) }); }), "rings", "ol")}<p class="after">A quiz opens when you've learned every lesson in its topic. 85 percent passes.</p>
       <h2>More practice</h2>${list([
-        row({ act: dn ? "review" : "", title: "Review what you missed", sub: dn ? `${plural(dn, "question")} ready now` : inReview() ? "Nothing is due right now. Missed questions come back here on a schedule." : "Questions you miss come back here until you get them right" }),
+        dn && !on ? "" : row({ act: dn ? "review" : "", title: "Review what you missed", sub: dn ? `${plural(dn, "question")} ready now` : inReview() ? "Nothing is due right now. Missed questions come back here on a schedule." : "Questions you miss come back here until you get them right" }),
         row({ act: known.length > 1 ? "mixed" : "", title: "Mixed practice", sub: known.length > 1 ? `20 questions from the ${known.length} topics you've learned` : "Opens when you've learned two topics", end: known.length > 1 ? "" : ico("lock") }),
         row({ href: open ? "#test" : "", title: "Full practice test", sub: open ? "85 questions, 90 minutes" : `Opens when all 12 topics are passed. ${left} to go.`, end: open ? "" : ico("lock") })])}`);
   }

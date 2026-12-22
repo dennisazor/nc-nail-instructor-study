@@ -92,6 +92,7 @@ input,textarea,select{font:inherit;font-size:max(1rem,16px);color:var(--ink);bac
 .rowbox{background:var(--card);border-radius:14px;padding:14px 16px 4px;margin:0 0 10px}.rowbox input,.rowbox textarea{background:var(--fill);border:0}.rowbox .r1{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}.rowbox label{margin:0 0 4px;font-size:.765rem;font-weight:500;color:var(--soft)}.rowbox .r1+label{margin-top:10px}.rowbox textarea{min-height:76px}
 .check{display:flex;gap:14px;align-items:flex-start;font-weight:400;font-size:1rem;margin:0;padding:13px 16px;min-height:50px;cursor:pointer}.check input{flex:none;width:23px;height:23px;min-height:0;padding:0;margin:0;border:1.8px solid var(--soft);border-radius:50%;background:none;opacity:.8}.check input:checked{opacity:1;border-color:var(--btn);background:var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.6 3.6 7.4-8.2'/%3E%3C/svg%3E") center/100%}.check input:checked+span{color:var(--soft)}
 input[type=file]{padding:10px 14px}
+input::file-selector-button{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0;margin-right:12px}
 
 /* Practical */
 .when{flex:none;width:58px;color:var(--soft);font-variant-numeric:tabular-nums}.item.top{align-items:flex-start}
