@@ -70,7 +70,7 @@
     const el = $(".bottle", app); if (!el) return;
     if (bottle) { el.append(bottle.canvas); bottle.level(+el.dataset.level); el.classList.add("on"); return; }
     if (asked || !window.IntersectionObserver || !window.ResizeObserver || (navigator.connection || {}).saveData) return; asked = true;
-    const get = () => { const s = document.createElement("script"); s.src = "js/bottle.js?v=1797951956"; s.onload = () => { try { bottle = Bottle.start({ lost() { bottle.canvas.remove(); bottle = null; const b = $(".bottle", app); if (b) b.classList.remove("on"); } }); if (bottle) pour(); } catch (e) { bottle = null; } }; document.head.append(s); };
+    const get = () => { const s = document.createElement("script"); s.src = "js/bottle.js?v=1797952096"; s.onload = () => { try { bottle = Bottle.start({ lost() { bottle.canvas.remove(); bottle = null; const b = $(".bottle", app); if (b) b.classList.remove("on"); } }); if (bottle) pour(); } catch (e) { bottle = null; } }; document.head.append(s); };
     const idle = () => window.requestIdleCallback ? requestIdleCallback(get, { timeout: 3000 }) : setTimeout(get, 400);
     document.readyState === "complete" ? idle() : window.addEventListener("load", idle);
   }
