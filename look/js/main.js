@@ -58,8 +58,8 @@
   const page = html => `<div class="page">${html}</div>`, back = (href, text) => { chrome.back = [href, text]; return ""; };
   const task = (title, href, text) => { Object.assign(chrome, { task: true, title, back: [href, text] }); return ""; }, foot = html => { chrome.foot = html; return ""; };
   const doneIn = t => t.lessons.filter(l => learned(l.id)).length;
-  const state = t => topicDone(t) ? "Passed" : topicLearned(t) ? "Quiz ready" : doneIn(t) ? `${doneIn(t)} of ${t.lessons.length}` : "";
-  const topicRow = (t, sub) => row({ href: "#topic-" + t.id, lead: ring(frac(t), topicDone(t)), title: esc(t.name), sub, end: state(t) || (sub ? plural(t.lessons.length, "lesson") : ""), go: topicLearned(t) && !topicDone(t) });
+  const state = t => topicLearned(t) ? "Quiz ready" : doneIn(t) ? `${doneIn(t)} of ${t.lessons.length}` : "";
+  const topicRow = (t, sub) => row({ href: "#topic-" + t.id, lead: ring(frac(t), topicDone(t)), title: esc(t.name) + (topicDone(t) ? `<span class="vh">, passed</span>` : ""), sub, end: topicDone(t) ? "" : state(t), go: topicLearned(t) && !topicDone(t) });
 
   /* ---------- Today ---------- */
   function home() {
@@ -73,10 +73,9 @@
     const when = d === null || d < 0 ? "" : d > 1 ? `Your written test is in ${d} days.` : d === 1 ? "Your written test is tomorrow." : "Your written test is today. Good luck.";
     return page(`<h1>Today</h1>${when ? `<p class="intro">${when}</p>` : fresh ? `<p class="intro">Learn a topic first. Its quiz opens once you have.</p>` : ""}
       ${next(card)}
-      ${dn ? list([row({ act: "review", title: "Review what you missed", sub: "They stick better if you see them again now", end: plural(dn, "question") })]) : ""}
-      <div class="headline"><h2>Topics</h2><span class="soft">${T} of 12 passed</span></div>
-      ${line(L / FLOW.length, "home")}<p class="vh">${L} of ${FLOW.length} lessons learned.</p>
-      ${list(ORDER.map(t => topicRow(t)), "rings", "ol")}<p class="after">${L} of ${FLOW.length} lessons learned</p>
+      ${dn ? list([row({ act: "review", title: "Review what you missed", end: plural(dn, "question") })]) : ""}
+      <h2>Topics</h2><p class="count">${T} of 12 passed, ${L} of ${FLOW.length} lessons learned</p>${line(L / FLOW.length, "home")}
+      ${list(ORDER.map(t => topicRow(t)), "rings", "ol")}
       ${list([row({ href: "#practical", title: "The practical", sub: "A separate test where you teach a lecture and a demonstration" }), `<li><div class="item"><label class="grow" for="exam-date" style="margin:0;font-size:1rem;font-weight:500">Written test date</label><input type="date" id="exam-date" aria-describedby="exh" value="${esc(examDate())}"></div></li>`])}
       <p class="after" id="exh">The date is optional. With one set, reviews come closer together in the last two weeks.</p><p class="after">${SAVE[S.status()]}.</p>`);
   }
