@@ -1,0 +1,17 @@
+Credits
+
+DeepTutor (HKUDS), Apache License 2.0
+  https://github.com/HKUDS/DeepTutor
+  js/review.js is adapted from deeptutor/services/practice/scheduler.py and review_strategy.py.
+  Changes: rewritten in JavaScript, two plans only, and review dates held before the exam day.
+  The license text is in licenses/Apache-2.0.txt.
+
+Understand-Anything, MIT License
+  https://github.com/KnowifyLab/Understand-Anything
+  Copyright (c) 2026 Yuxiang Lin. Copyright (c) 2026 Infinite Universe, Inc.
+  Ideas only: a guided tour ordered so each step rests on earlier ones, a map of how topics connect,
+  plain-language summaries and a choice of detail level. No code was copied.
+
+Exam facts come from public bulletins by Prov and the National-Interstate Council of State Boards of
+Cosmetology (NIC) and from North Carolina law. Lessons, questions and plans are written in our own words.
+Names of exams, books and companies belong to their owners.

@@ -1,0 +1,156 @@
+// The practical exam: official facts, the 21 scored lines, a worked example and its script.
+// "official" text comes from NIC's instructor practical bulletin (revised Jan 1, 2026) and Prov's NC bulletin.
+// "detail" comes from NIC's older bulletin (Rev. 4.2012). It is retired, so the app labels it as coaching.
+window.PRACTICAL = {
+stages: [
+  { id:"plan",  name:"Plans reviewed",      min:10, note:"You hand in the plans, keep one set, and wait. The examiner reads.", warn:0 },
+  { id:"lset",  name:"Set up the lecture",  min:5,  note:"Aids up, board ready, tools out. Then sit down to show you are done.", warn:2 },
+  { id:"lect",  name:"Theory lecture",      min:20, floor:15, note:"At least 15 minutes. You are stopped at 20. Say 'I'm finished' when you are done.", warn:0 },
+  { id:"dset",  name:"Set up the demonstration", min:10, note:"Clear lecture items, disinfect, lay out supplies. Do not start until told.", warn:5 },
+  { id:"demo",  name:"Demonstration",       min:30, floor:25, note:"At least 25 minutes. You are stopped at 30. Say 'I'm finished' when you are done.", warn:0 },
+  { id:"clean", name:"Clean up",            min:5,  note:"Tools, linens and trash each go in the right labeled container. You are still being scored.", warn:2 }
+],
+lines: [
+  { id:"1.1", part:"plan", name:"Lesson plan introduction", detail:"Course title, assigned topic, time, a student-centered objective, why it matters, and what students did before this lesson.", tip:"Put all of it in a clean block at the top of page one." },
+  { id:"1.2", part:"plan", name:"Lesson plan content", detail:"An outline of the lecture in order, safety procedures, and the references you used. The lecture plan must include the blood exposure procedure.", tip:"Leaving out blood exposure breaks a written requirement. Give it its own heading." },
+  { id:"1.3", part:"plan", name:"Teaching aids", detail:"The teaching and visual aids you will use, all tied to the topic.", tip:"List only what you will really use, and nothing electronic." },
+  { id:"1.4", part:"plan", name:"Closing", detail:"Summary, follow-up assignment, and how you will check what students kept.", tip:"Three short headings: Summary, Assessment, Assignment." },
+  { id:"2.1", part:"lecture", name:"Sets up area for classroom theory lecture", detail:"The space is ready for a class in five minutes.", tip:"Rehearse the setup with a timer. Practice it as often as the talk." },
+  { id:"2.2", part:"lecture", name:"Introduction to lecture", detail:"State the topic, the objective and why it matters to students.", tip:"Say the topic by name in your first few sentences." },
+  { id:"2.3", part:"lecture", name:"Content of lecture", detail:"Follow the order of your plan, cover all of it, and stay on the topic.", tip:"The examiner has your plan in hand. If it is written, say it." },
+  { id:"2.4", part:"lecture", name:"Lectures on blood exposure procedure", detail:"Teach the steps aloud, in order.", tip:"It is its own scored line. Teach it, do not just mention it." },
+  { id:"2.5", part:"lecture", name:"Use of teaching aids", detail:"Aids focus attention and everyone can see them.", tip:"Point to each aid by name. An aid you never touch earns nothing." },
+  { id:"2.6", part:"lecture", name:"Use of communication skills", detail:"Eye contact around the whole room, and a voice that carries.", tip:"Pick three spots in the room and keep moving between them." },
+  { id:"2.7", part:"lecture", name:"Classroom interaction", detail:"Ask questions about the topic that get students to respond.", tip:"Ask, wait, then respond to the answer. Do this at least four times." },
+  { id:"2.8", part:"lecture", name:"Closing of lecture", detail:"Summarize, give the assignment, and say how you will check learning.", tip:"Save two full minutes. Rushed endings lose easy points." },
+  { id:"2.9", part:"lecture", name:"Safety and infection control", detail:"Keep safe practices and a tidy area the whole time.", tip:"Clean your hands before you handle tools, even in the lecture." },
+  { id:"3.1", part:"demo", name:"Sets up area for demonstration", detail:"Area disinfected, supplies out, containers labeled.", tip:"Wipe with gloves on, and leave the surface wet for the label's full time." },
+  { id:"3.2", part:"demo", name:"Introduction to demonstration", detail:"State the topic, objective and reason, and name your supplies.", tip:"Hold up each tool as you name it." },
+  { id:"3.3", part:"demo", name:"Content of demonstration", detail:"Cover everything in the plan, in the right order, and only that topic.", tip:"Number the steps on your plan and say the numbers aloud." },
+  { id:"3.4", part:"demo", name:"Performance of demonstration", detail:"Do and explain at the same time, where all can see.", tip:"If your hands move and your mouth does not, you are losing this line." },
+  { id:"3.5", part:"demo", name:"Demonstrates blood exposure procedure", detail:"Act out the steps, with real supplies, in order.", tip:"Plan the exact moment the 'cut' happens." },
+  { id:"3.6", part:"demo", name:"Classroom interaction", detail:"Ask questions that get students to respond.", tip:"Ask 'why' while your hands are busy." },
+  { id:"3.7", part:"demo", name:"Closing of demonstration", detail:"Summary, assignment and assessment.", tip:"Recap the steps while you point at the finished work." },
+  { id:"3.8", part:"demo", name:"Items in the correct containers", detail:"To be disinfected, soiled linens, trash.", tip:"Decide where every single item goes before exam day." }
+],
+must: [
+  ["You are given one topic, at random, and you can only draw it once. It is saved to your exam record.", "prov"],
+  ["Write two original plans for that topic: one for the lecture and one for the demonstration.", "nicp"],
+  ["Type them. Handwritten plans are not accepted.", "nicp"],
+  ["The lecture plan must include the blood exposure procedure.", "nicp"],
+  ["Email your plans to Prov at least one day before your test. If you do not, your score drops. The address is in section 5.7 of Prov's bulletin.", "prov"],
+  ["Bring three printed copies of each plan: one for you, one for the proctor, one for the examiner.", "nicp"],
+  ["Lecture 15 to 20 minutes. Demonstrate 25 to 30 minutes.", "nicp"],
+  ["Bring containers labeled 'to be disinfected,' 'soiled linens' and 'trash.'", "nicp"],
+  ["Bring EPA-registered disinfectant wipes and hand sanitizer with the maker's own labels, a first aid kit, paper towels and a kit that closes.", "nicp"],
+  ["Wear gloves whenever you disinfect.", "nicp"],
+  ["The practical is given in English only. You need 85 to pass.", "prov"]
+],
+never: [
+  ["Any electronics: no phone, watch, tablet, laptop, projector or slides.", "nicp"],
+  ["Disinfectant sprays or aerosols of any kind.", "nicp"],
+  ["Pretend disinfectant or pretend hand sanitizer.", "nicp"],
+  ["Putting anything back in your kit after you take it out.", "nicp"],
+  ["Labels that show the order of use, or that say 'single use.'", "nicp"],
+  ["Handwritten labels on products that need the maker's label.", "nicp"],
+  ["A plan someone else wrote. The bulletin says it may be treated as plagiarism.", "nicp"],
+  ["Unsafe work. It can fail the whole exam, not just one line.", "nicp"]
+],
+ask: [
+  "Which blood exposure order will my examiner score: NIC's order, or the order in North Carolina's first aid rule? They are different.",
+  "The bulletin bans printed materials, but teaching aids are scored. Are printed posters, charts and handouts allowed as teaching aids?",
+  "Do I demonstrate on a live model or a practice hand? If it is a practice hand, does it need approval first?",
+  "Who acts as the class? Will anyone answer my questions?",
+  "Is there a board or easel, a table, and a clock I can see? Watches are not allowed.",
+  "May I look at my own copy of the lesson plan while I teach?",
+  "What file type do you want for the emailed plans, and should my name be on them?",
+  "How much does each of the three parts count, and how much is lost if the plans arrive late?"
+],
+topics: [
+  ["Basic manicure", "Soaking and cuticle work can nick skin. Never cut or work on broken or infected skin."],
+  ["Basic pedicure", "Drain, clean and disinfect the basin after every client. Never cut calluses or corns. Razor-type shavers are banned in NC."],
+  ["Nail tips", "Adhesive and dust near eyes and lungs. Ventilation, and a tip that fits without force."],
+  ["Sculptured nails", "Monomer vapor and skin contact. Low-odor monomer in its original container. MMA is banned in NC."],
+  ["Acrylic overlay, fill or removal", "Vapor, dust and acetone. Keep lids on and flames away. Never pry a nail off."],
+  ["Gel overlay", "Keep uncured gel off skin, and follow the maker's lamp and curing time."],
+  ["Electric file", "Heat and friction on the nail plate. NC allows only files designed for natural nails."],
+  ["Hand and arm massage", "Check for injuries first. Skip broken or inflamed skin."],
+  ["Infection control", "Clean first, then disinfect for the full contact time. Gloves on."]
+],
+example: {
+ topicNote: "This is one finished example, so you can see what complete looks like. Your plan has to be your own work, on the topic you draw. If you happen to draw a manicure, do not reuse this one.",
+ plan: {
+  topic: "Basic water manicure",
+  l_course: "Nail Technology, beginning students",
+  l_time: "18",
+  l_prior: "Read the textbook chapter on basic manicures. Pass the infection control and blood exposure evaluation with 100 percent.",
+  l_obj: "List the main steps of a basic water manicure in the correct order, without notes\nExplain the reason for at least four of those steps\nName three conditions that mean you do not perform the service\nState the blood exposure steps in order, with no errors",
+  l_why: "The manicure is the service clients book most often in many salons, and it is on the licensing exam. A student who knows the reason for each step works more safely, protects the client's skin and nails, and can fix a problem instead of guessing. That builds repeat clients and steady income.",
+  l_refs: "NIC Nail Technology Practical Examination bulletin, revised March 2026\n21 NCAC 14H .0403 and .0404, North Carolina disinfection and first aid rules\nNail technology textbook used by the school, current edition, chapter on manicuring",
+  l_aids: "Large step poster with one picture for each step\nTwelve step cards for a sorting activity\nGiant foam nail showing the side wall, free edge and cuticle area\nReal tools on a tray: file, metal pusher, wood stick, nail brush, buffer\nBlood exposure chart in large print\nFlip chart and markers",
+  l_safety: "Clean hands with sanitizer before handling tools\nCheck the client's hands first and decline service for infected, swollen or broken skin\nMetal tools are cleaned and disinfected after each client, and wood sticks go in the trash\nWear gloves when disinfecting, and keep the surface wet for the time on the label\nWipe up spilled water right away so no one slips",
+  l_blood: "Stop the service and avoid all contact with the blood\nClean my hands with hand sanitizer\nTake supplies from the first aid kit and put on disposable gloves\nGive the client cotton to press on the cut, and have the client drop it straight into the trash\nCover the cut with an absorbent, secured bandage\nTake off the gloves and throw them away at once\nPut contaminated tools in the to be disinfected container and waste in the trash, using a paper towel so I do not touch them\nClean my hands again\nPut on fresh gloves and disinfect the table before going on",
+  l_outline: [
+   { m:"2", t:"Introduction: story about a client's nicked finger, the topic, the objectives and why they matter", d:"Raise a hand if they have ever had a manicure that hurt" },
+   { m:"2", t:"Review: clean first, then disinfect. Sort the tray into disinfect or discard", d:"Call out where each tool goes" },
+   { m:"3", t:"Before you start: check the hands, talk with the client, and three reasons to say no", d:"Decide serve or do not serve for three short cases" },
+   { m:"5", t:"The steps in four groups, with the reason for each: shape, soften, clean up, finish", d:"Work in pairs to put the step cards in order" },
+   { m:"3", t:"Blood exposure procedure, taught from the chart one step at a time", d:"Repeat each step aloud, then say them with the chart turned over" },
+   { m:"2", t:"Check for understanding: open questions and corrections", d:"Answer, and add to each other's answers" },
+   { m:"1", t:"Closing: summary, how they will be assessed and the assignment", d:"Write down one step they want to practice" }
+  ],
+  l_ask: "Why do we shape the nail before we soak it?\nWhat would you say to a client whose cuticle is red and swollen?\nHow would you know the nail plate is ready for polish?\nWhat could happen if you skip gloves when a client is bleeding?",
+  l_sum: "Today we covered the four parts of a basic water manicure: shape, soften, clean up and finish. We named three conditions that mean we do not perform the service, and we said the blood exposure steps in order. Every step has a reason, and the reason is to keep the client safe.",
+  l_assess: "Exit ticket: list the steps in order and explain two of them. Then a 10 question quiz at the start of the next class, with 80 percent to pass. The blood exposure steps must be 100 percent correct.",
+  l_assign: "Read the section on hand massage in the textbook and write the reason for each manicure step in your own words. Bring it to the next class for the demonstration.",
+  d_course: "Nail Technology, beginning students",
+  d_time: "28",
+  d_prior: "Attend the lecture on the basic water manicure and pass the 10 question quiz.",
+  d_obj: "Perform a basic water manicure on a practice hand, following every step in order, within 45 minutes\nDemonstrate the blood exposure procedure in order, with no errors\nPlace every used item in the correct container with no reminders",
+  d_why: "Clients judge you by how your hands feel and how clean your table looks. Practicing the steps in a set order builds speed, prevents injuries and prepares students for the licensing practical.",
+  d_refs: "NIC Nail Technology Practical Examination bulletin, revised March 2026\n21 NCAC 14H .0403 and .0404, North Carolina disinfection and first aid rules\nNail technology textbook used by the school, current edition, chapter on manicuring",
+  d_supplies: "Closed supply kit\nThree containers labeled to be disinfected, soiled linens and trash\nEPA-registered disinfectant wipes with the maker's label\nHand sanitizer with the maker's label\nFirst aid kit with bandages, cotton and gloves\nDisposable gloves and paper towels\nPractice hand and hand cushion\nFinger bowl with warm water and two clean towels\nFile, buffer, metal pusher, wood stick and nail brush\nCuticle remover, cuticle oil and hand lotion\nBase coat, red polish, top coat and polish remover\nLint-free wipes",
+  d_see: "Students stand in a half circle and move in close. I work with the practice hand turned toward them, hold up each tool, and show each new movement on the giant foam nail first.",
+  d_safety: "Disinfect the table with gloves on, and keep it wet for the time on the label\nClean my hands and the client's hands before touching\nKeep polish and remover closed when not in use, and away from heat\nHold the pusher flat and use light pressure so the skin is not cut\nDry the table right away if water spills",
+  d_steps: [
+   { m:"3", t:"Introduce the topic, the objectives and the reason. Name every tool while holding it up", d:"Tools are clean, labeled and set out where I can reach them, because hunting for tools breaks focus and spreads germs" },
+   { m:"1", t:"Clean my hands and the client's hands, then look at both sides of the hands", d:"I check first so that I never work on skin that is broken or infected" },
+   { m:"3", t:"Shape the free edge of each nail to an even length", d:"I file dry, in one direction from the side toward the center, because sawing back and forth weakens the edge" },
+   { m:"1", t:"Soak the fingertips in warm water", d:"Water softens the skin, so the cuticle moves without force" },
+   { m:"2", t:"Pat dry and apply cuticle remover", d:"I follow the time on the label, because too long can irritate the skin" },
+   { m:"2", t:"Gently push back the cuticle", d:"The pusher stays flat with light pressure so that the nail plate and skin are not damaged" },
+   { m:"4", t:"Stop for a pretend nick and act out the blood exposure procedure from start to finish", d:"I name each step as I do it, because this order protects the client and me" },
+   { m:"1", t:"Clean under the free edge and brush away debris", d:"Loose debris under polish causes lifting" },
+   { m:"1", t:"Buff lightly and apply cuticle oil", d:"Light strokes only, because heavy buffing thins the nail" },
+   { m:"3", t:"Massage the hand: the top, the palm and all five fingers", d:"I use slow, even pressure and keep one hand in contact so the client can relax" },
+   { m:"1", t:"Clean each nail plate with polish remover", d:"Oil or lotion left behind keeps polish from sticking" },
+   { m:"4", t:"Apply base coat, two thin coats of red polish and top coat", d:"Thin coats dry evenly, and I stay off the skin so the edge looks clean" },
+   { m:"2", t:"Review the steps with the finished hand, give the assignment and invite questions", d:"Students tell me the order so that I can hear what they kept" }
+  ],
+  d_ask: "Why do I keep the pusher flat?\nWhat should I check on the label before I use this wipe?\nWhat would you do next if the client's finger started to bleed?\nHow can you tell the oil is off the nail plate?",
+  d_sum: "You saw a basic water manicure in order: shape, soak, cuticle care, clean, buff, massage, prepare and polish. You also saw what to do when there is blood. Work clean, work gently and give a reason for each step.",
+  d_assess: "Return demonstration on a practice hand, scored with a 20 point checklist. Students need 85 percent, and must get every infection control and blood exposure step right.",
+  d_assign: "Practice two full manicures on a practice hand before the next class, and fill in the checklist for each one. Mark the step that was hardest.",
+  d_clean: "Metal pusher and nail brush go in the to be disinfected container. Both towels go in soiled linens. Gloves, cotton, wood stick, buffer, file and wipes go in the trash. Then, with gloves on, I disinfect the table and clean my hands last."
+ },
+ lecture: [
+  { at:"0:00", mins:2, lines:["2.2","2.6","2.7"], say:["Good morning, everyone. I want to start with a client I will call Dana. Dana had one manicure from someone who rushed. The pusher slipped, the skin tore, and nobody stopped to clean it. Two days later that finger was infected. Dana never went back.", "Raise your hand if you have ever had a manicure that hurt. Look around. That is why we are here.", "Today's topic is the basic water manicure. By the end of this lesson you will list the steps in order without notes, explain the reason for at least four of them, name three conditions that mean we do not do the service, and say the blood exposure steps with no errors.", "This matters because it is a service you will do for years, it is on your licensing exam, and it is how a client decides whether to trust your hands."], cue:"Stand still. Point to the objectives on the flip chart as you say each one.", why:"Topic, objective and reason, all in the first two minutes. The story earns attention. The raised hands are your first interaction." },
+  { at:"2:00", mins:2, lines:["2.9","2.5","2.7"], say:["Before we talk about steps, a quick review. What do we always do before we disinfect?", "Yes. We clean first. Disinfectant cannot work through dirt.", "I am cleaning my hands, because I am about to touch tools. Now, I will hold up a tool, and you tell me: disinfect or discard? Metal pusher. Disinfect, right. Wood stick. Discard, because wood is porous and holds germs. Nail brush. Disinfect.", "Good. You already know half of what keeps a client safe."], cue:"Use sanitizer where they can see it. Hold each tool high, then lower it to the tray.", why:"It links to the last lesson, uses real aids and shows infection control without being asked." },
+  { at:"4:00", mins:3, lines:["2.3","2.7","2.6"], say:["A manicure starts before you pick up a file. You look at both hands, front and back, and you talk with your client.", "There are three reasons we do not perform the service. One: signs of infection, such as fungus, redness, heat or swelling. Two: broken skin. Three: an open sore where we would work. North Carolina's rules say no to all of these.", "Let's try it. A client has dry hands and a chipped nail. Serve, or do not serve? Serve. Another has one finger that is red and puffy at the side. Do not serve. What would you say to that client?", "I like that answer. You could say: 'I care about your hands, and this finger needs a doctor first. I would love to see you when it heals.' Kind, clear, and we do not diagnose."], cue:"Count the three reasons on your fingers. Pause after each case. Look at a different part of the room each time.", why:"New content plus a decision students make themselves. It also shows you can teach professional language." },
+  { at:"7:00", mins:5, lines:["2.3","2.5","2.7"], say:["Now the service. Do not memorize fourteen separate steps. Remember four groups: shape, soften, clean up, finish.", "Shape. We file while the nail is dry. A wet nail is soft and tears more easily. Watch the giant nail: from the side toward the center, one direction.", "Soften. Fingertips go in warm water, then cuticle remover for the time on the label. Then we push back gently, with the tool flat.", "Clean up. We clean under the free edge, brush away debris, buff lightly, add oil, and massage the top of the hand, the palm and every finger.", "Finish. Before polish, we take the oil off the nail plate. Why? Because polish does not stick to oil. Then base coat, color and top coat.", "Your turn. In pairs, take a set of step cards and put them in order. You have one minute.", "Let's check against the poster. If your oil came after your polish, trade those cards, and tell your partner why."], cue:"Uncover the poster one group at a time. Walk to the pairs while they work. Say the time out loud: 'thirty seconds.'", why:"Chunking makes it easy to remember. The poster, the foam nail and the cards are all used, and students do something with their hands." },
+  { at:"12:00", mins:3, lines:["2.4","2.5","2.9"], say:["Now the part I need you to know perfectly. If there is blood, everything else stops.", "Say each step after me. One: stop, and do not touch the blood. Two: clean your hands. Three: open the first aid kit and put on gloves. Four: give the client cotton to press on the cut, and have the client drop it in the trash. Five: cover it with a bandage that absorbs and stays on. Six: gloves off, and in the trash at once. Seven: tools go in 'to be disinfected,' waste goes in the trash. Eight: clean your hands again. Then fresh gloves, and disinfect the table.", "Now I am turning the chart around. What comes after 'clean your hands'? Gloves. Exactly. Why gloves before the bandage and not after?", "Because the gloves protect both of you while you are close to the blood."], cue:"Slow down. Touch each line of the chart as you say it. Turn the chart over for the recall round.", why:"This is its own scored line, so it gets its own three minutes, its own aid and its own check." },
+  { at:"15:00", mins:2, lines:["2.7","2.6"], say:["Let's see what stuck. Why do we shape the nail before we soak it?", "Right, a wet nail is softer and tears.", "How would you know the nail plate is ready for polish? Take a moment.", "Clean, dry, no shine of oil. Good. Who can add to that?", "Last one. What could happen if you skip gloves when a client is bleeding?"], cue:"Ask, then count to five in your head before you speak. Nod while you wait.", why:"Open questions with real wait time. If no one answers, answer as a student would, then confirm it." },
+  { at:"17:00", mins:1, lines:["2.8","2.3"], say:["Let's bring it together. A basic water manicure has four parts: shape, soften, clean up, finish. We know three reasons to say no. And we know the blood exposure steps by heart.", "Before you leave, write the steps in order and explain two of them. That is your exit ticket. Next class opens with a 10 question quiz.", "For homework, read the section on massage and write the reason for each step in your own words. Bring it with you, because next time you will watch me do it, and then it is your turn.", "Thank you. I'm finished."], cue:"Point back to the objectives. Say the last sentence clearly to the proctor.", why:"Summary, assessment, assignment and a link to the next lesson. Then the words that end the section." }
+ ],
+ demo: [
+  { at:"0:00", mins:3, lines:["3.2","3.4","2.6"], say:["Welcome back. Come in close and make a half circle, so everyone can see the hand.", "Today I will demonstrate the basic water manicure. When we finish, you will be able to perform it in order on a practice hand, show the blood exposure steps, and put every item in the right container.", "These are my tools. File. Buffer. Metal pusher. Wood stick. Nail brush. Products: cuticle remover, oil, lotion, base coat, red polish, top coat. All clean, all labeled. Here are my three containers: to be disinfected, soiled linens, trash."], cue:"Lift each item to eye level. The table was disinfected in setup, so say so.", why:"Topic, objective and supplies are named, and you have made sure all can see." },
+  { at:"3:00", mins:4, lines:["3.3","3.4","3.6"], say:["First, I clean my hands, then the client's hands. I look at both sides. No redness, no broken skin, so we can go on.", "Now I shape. The nail is dry. I hold the finger steady, and I file from this side to the center, lift, and go again. One direction. Your left will be the client's right, so watch the thumb.", "What would happen if I sawed back and forth? Yes, the edge can split."], cue:"Keep talking while the file moves. Show one nail slowly, then a second at working speed.", why:"Action and reason together. You named the mirror image problem and asked a question with your hands busy." },
+  { at:"7:00", mins:5, lines:["3.3","3.4"], say:["Fingertips in warm water. The water softens the skin so I never need force.", "I pat dry on a clean towel. That towel is used now, so it stays off the clean side. I apply cuticle remover, and I check the label for the time.", "Look at my pusher. Flat, not tilted. Small circles, light pressure. Why do I keep it flat? Right, so the edge does not scratch the nail."], cue:"Show the wrong angle in the air, never on the nail.", why:"Steps in the same order as the plan the examiner is holding." },
+  { at:"12:00", mins:4, lines:["3.5","2.9"], say:["Stop. Let's pretend the client has a small cut right here. I stop, and I do not touch the blood.", "I clean my hands. I open the first aid kit and put on gloves. 'Please press this cotton on the spot for me. Now drop it straight into the trash.' I cover it with a bandage. It absorbs, and it stays on.", "Gloves off, inside out, and into the trash. With a paper towel, the pusher goes in 'to be disinfected.' The wrapper goes in the trash. I clean my hands.", "Fresh gloves on. I wipe the table, and it stays wet for the time on the label. Gloves off, clean hands, new clean pusher, and we go on.", "Tell me the first three steps back. Stop. Hands. Gloves. Perfect."], cue:"Do every step for real, with real supplies. Do not describe it from a distance.", why:"The current bulletin scores blood exposure in the lecture and again here. Skipping it costs a full line." },
+  { at:"16:00", mins:5, lines:["3.3","3.4","3.6"], say:["I clean under the free edge with a wood stick, then brush the debris away. The stick goes in the trash. It is wood.", "A few light strokes with the buffer. Then a drop of oil on each nail.", "Now the massage. Lotion first, warmed in my hands. I glide over the top of the hand, circle the palm, and slide down each of the five fingers. One hand always stays in contact. How do you think the client feels if I keep letting go?"], cue:"Slow your voice down during the massage. It teaches the mood.", why:"You keep explaining, and the exam's own massage areas are all covered." },
+  { at:"21:00", mins:5, lines:["3.3","3.4","3.6"], say:["Before polish, I clean each nail with remover on a lint-free wipe. How can you tell the oil is off? No shine.", "Base coat, thin. Then red, three strokes: center, side, side. I stay off the skin. Second thin coat. Then top coat, and I seal the tip.", "Thin coats dry evenly. Thick coats wrinkle."], cue:"Polish two nails fully, and explain that the rest are the same. Finish all five if you have time.", why:"The most visible result, explained stroke by stroke." },
+  { at:"26:00", mins:2, lines:["3.7","3.6"], say:["Here is the finished hand. Tell me the order as I point: shape, soak, cuticle, clean, buff, massage, prepare, polish.", "Next, you will do this on a practice hand while I score you with a checklist. You need 85 percent, and every infection control step must be right.", "For homework, practice two full manicures and fill in the checklist for each. Mark the step that was hardest, and we will start there.", "What questions do you have? Thank you. I'm finished."], cue:"Hold the hand up and turn slowly so the whole half circle sees it.", why:"Summary, assessment and assignment. You end inside 25 to 30 minutes, on your own terms." }
+ ],
+ cleanup: [["To be disinfected","Metal pushers, nail brush"],["Soiled linens","Both towels"],["Trash","Gloves, cotton, wood stick, buffer, file, wipes, wrappers"],["Last","Gloves on, disinfect the table, gloves off, clean hands. Nothing goes back in the kit."]]
+}
+};
