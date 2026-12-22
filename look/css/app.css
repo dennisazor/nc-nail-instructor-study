@@ -1,13 +1,14 @@
 /* System type, neutral surfaces, one accent. The accent means "you can tap this". Green and red mean right and wrong,
    and always come with a word or a mark. Sizes: 34, 22, 17, 15, 13, 11 (in rem, so the phone's text size setting works). */
-:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--soft:#5f5f66;--line:rgba(60,60,67,.18);--fill:rgba(118,118,128,.13);--press:rgba(118,118,128,.16);--accent:#2456b8;--btn:#2456b8;--on:#fff;--thumb:#fff;--ok:#1b7a42;--no:#c0322a;--glass:rgba(247,247,250,.78);--edge:rgba(60,60,67,.16)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--soft:#a1a1a8;--line:rgba(120,120,128,.36);--fill:rgba(118,118,128,.28);--press:rgba(118,118,128,.3);--accent:#86adff;--btn:#3a6bd6;--on:#fff;--thumb:#636366;--ok:#4cc57c;--no:#ff7a70;--glass:rgba(22,22,24,.78);--edge:rgba(255,255,255,.12)}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--soft:#a1a1a8;--line:rgba(120,120,128,.36);--fill:rgba(118,118,128,.28);--press:rgba(118,118,128,.3);--accent:#86adff;--btn:#3a6bd6;--on:#fff;--thumb:#636366;--ok:#4cc57c;--no:#ff7a70;--glass:rgba(22,22,24,.78);--edge:rgba(255,255,255,.12)}
+:root{color-scheme:light;--bg:#f2f2f7;--read:#fff;--card:#fff;--ink:#1c1c1e;--soft:#5f5f66;--line:rgba(60,60,67,.18);--fill:rgba(118,118,128,.13);--press:rgba(118,118,128,.16);--accent:#2456b8;--btn:#2456b8;--on:#fff;--thumb:#fff;--ok:#1b7a42;--no:#c0322a;--glass:rgba(247,247,250,.78);--edge:rgba(60,60,67,.16)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--read:#000;--card:#1c1c1e;--ink:#f5f5f7;--soft:#a1a1a8;--line:rgba(120,120,128,.36);--fill:rgba(118,118,128,.28);--press:rgba(118,118,128,.3);--accent:#86adff;--btn:#3a6bd6;--on:#fff;--thumb:#636366;--ok:#4cc57c;--no:#ff7a70;--glass:rgba(22,22,24,.78);--edge:rgba(255,255,255,.12)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--read:#000;--card:#1c1c1e;--ink:#f5f5f7;--soft:#a1a1a8;--line:rgba(120,120,128,.36);--fill:rgba(118,118,128,.28);--press:rgba(118,118,128,.3);--accent:#86adff;--btn:#3a6bd6;--on:#fff;--thumb:#636366;--ok:#4cc57c;--no:#ff7a70;--glass:rgba(22,22,24,.78);--edge:rgba(255,255,255,.12)}
 @media(prefers-contrast:more){:root{--soft:#3f3f45;--line:rgba(60,60,67,.5);--edge:rgba(60,60,67,.6)}}
 *{box-sizing:border-box;min-width:0}
 html{font-size:106.25%;-webkit-text-size-adjust:100%;background:var(--bg);scroll-padding:calc(64px + env(safe-area-inset-top)) 0 calc(110px + env(safe-area-inset-bottom))}
 @supports(-webkit-touch-callout:none){html{font:-apple-system-body}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:1rem;line-height:1.47;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+:root:has(body.plain){background:var(--read)}
 body.plain{--bg:#fff;--card:#f2f2f7}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) body.plain{--bg:#000;--card:#1c1c1e}}
 :root[data-theme=dark] body.plain{--bg:#000;--card:#1c1c1e}

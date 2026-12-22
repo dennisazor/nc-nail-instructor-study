@@ -1,6 +1,6 @@
 # Nail instructor study guide, new version
 
-This folder is a complete copy of the guide with a new design and rewritten text. The first version is one folder up and is unchanged. The two keep separate progress (`ncnail.v1` and `ncnail.v2`) and separate offline copies. The first time this one opens on a device, it copies any progress saved there by the first version.
+This folder is a complete copy of the guide with a new design and rewritten text. The first version is one folder up and is unchanged since commit `1f5b549`. The two keep separate progress (`ncnail.v1` and `ncnail.v2`) and separate offline copies. The first time this one opens on a device, it copies any progress saved there by the first version.
 
 A study guide for the North Carolina nail technology (manicurist) instructor exam: the written test and the practical.
 
