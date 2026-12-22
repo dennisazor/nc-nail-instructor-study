@@ -62,6 +62,18 @@
   const topicRow = (t, sub) => row({ href: "#topic-" + t.id, lead: ring(frac(t), topicDone(t)), title: esc(t.name) + (topicDone(t) ? `<span class="vh">, passed</span>` : ""), sub, end: topicDone(t) ? "" : state(t), go: topicLearned(t) && !topicDone(t) });
 
   /* ---------- Today ---------- */
+  // The bottle fills as topics are passed. This flat drawing shows at once. The 3D one replaces it after the page has
+  // settled, and if it can't run, the drawing simply stays.
+  const flask = f => { const y = 150 - Math.round(f * 58), body = "M47 86v4c0 7-37 7-37 25v32c0 8 3 10 11 10h70c8 0 11-2 11-10v-32c0-18-37-18-37-25v-4z"; return `<svg viewBox="0 0 112 168"><clipPath id="flask"><path d="${body}"/></clipPath><path class="glass" d="${body}"/>${f ? `<rect class="polish" x="0" y="${y}" width="112" height="${150 - y}" clip-path="url(#flask)"/>` : ""}<path class="cap" d="M37 83 39 13c0-3 2-4 5-4h24c3 0 5 1 5 4l2 70z"/></svg>`; };
+  let bottle = null, asked = false;
+  function pour() {
+    const el = $(".bottle", app); if (!el) return;
+    if (bottle) { el.append(bottle.canvas); bottle.level(+el.dataset.level); el.classList.add("on"); return; }
+    if (asked || !window.IntersectionObserver || !window.ResizeObserver || (navigator.connection || {}).saveData) return; asked = true;
+    const get = () => { const s = document.createElement("script"); s.src = "js/bottle.js"; s.onload = () => { try { bottle = Bottle.start({ lost() { bottle.canvas.remove(); bottle = null; const b = $(".bottle", app); if (b) b.classList.remove("on"); } }); if (bottle) pour(); } catch (e) { bottle = null; } }; document.head.append(s); };
+    const idle = () => window.requestIdleCallback ? requestIdleCallback(get, { timeout: 3000 }) : setTimeout(get, 400);
+    document.readyState === "complete" ? idle() : window.addEventListener("load", idle);
+  }
   function home() {
     const n = todo(), d = daysLeft(), dn = due().length, L = FLOW.filter(l => learned(l.id)).length, T = ORDER.filter(topicDone).length, fresh = !L;
     const quizOpen = loadRun() && !run.done, testOn = test() && testOpen();
@@ -71,7 +83,7 @@
       : n.kind === "quiz" ? { over: "Topic quiz", title: esc(n.t.name), text: "You've learned every lesson in this topic. Score 85 percent or more on its quiz to pass it.", href: n.href, btn: "Take the quiz" }
       : { over: "Every topic passed", title: "Take the full practice test", text: "It's 85 questions in 90 minutes, like the real one.", href: n.href, btn: "Go to the practice test" };
     const when = d === null || d < 0 ? "" : d > 1 ? `Your written test is in ${d} days.` : d === 1 ? "Your written test is tomorrow." : "Your written test is today. Good luck.";
-    return page(`<h1>Today</h1>${when ? `<p class="intro">${when}</p>` : fresh ? `<p class="intro">Learn a topic first. Its quiz opens once you have.</p>` : ""}
+    return page(`<header class="hero"><div><h1>NC Nail Instructor Exam</h1><p class="intro">Written and practical</p>${when ? `<p class="intro">${when}</p>` : ""}</div><div class="bottle" data-level="${T / 12}" aria-hidden="true">${flask(T / 12)}</div></header>${fresh && !when ? `<p class="intro">Learn a topic first. Its quiz opens once you have.</p>` : ""}
       ${next(card)}
       ${dn ? list([row({ act: "review", title: "Review what you missed", end: plural(dn, "question") })]) : ""}
       <h2>Topics</h2><p class="count">${T} of 12 passed, ${L} of ${FLOW.length} lessons learned</p>${line(L / FLOW.length, "home")}
@@ -259,10 +271,10 @@
     const h1 = $("h1", app), name = h1 ? h1.textContent : "", B = document.body.classList; B.toggle("task", !!c.task); B.toggle("plain", !!c.plain);
     $("#lead").innerHTML = c.back ? `<a class="navback" href="${c.back[0]}">${ico("back")}<span>${c.back[1]}</span></a>` : ""; $("#title").innerHTML = c.title || esc(name); $("#foot").innerHTML = c.foot ? `<div class="in">${c.foot}</div>` : "";
     document.querySelectorAll(".tabs a").forEach(a => { const on = a.getAttribute("href") === "#" + (TAB[head] || "exam"); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-    document.title = (h1 && h !== "home" ? name + " | " : "") + "Nail instructor study guide";
+    document.title = (h1 && h !== "home" ? name + " | " : "") + "NC Nail Instructor Exam";
     if (moved) { window.scrollTo(0, 0); if (App.ready) app.focus({ preventScroll: true }); }
     if (h === "test-run") { const f = () => { const T = test(), el = $("#left"); if (!T || !el) return clearInterval(tick); const s = Math.max(0, Math.round((T.end - Date.now()) / 1000)); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`; if (!s) finish(); }; f(); tick = setInterval(f, 1000); }
-    (App.after || []).forEach(f => f(h)); move(from, h); edges();
+    (App.after || []).forEach(f => f(h)); pour(); move(from, h); edges();
   }
   window.addEventListener("scroll", edges, { passive: true }); document.addEventListener("touchstart", () => {}, { passive: true }); // the second one lets buttons react to a finger on iPhone
   let tt = 0; const toast = m => { const el = $("#toast"); el.textContent = m; clearTimeout(tt); tt = setTimeout(() => el.textContent = "", 3500); };

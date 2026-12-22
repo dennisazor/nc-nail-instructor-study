@@ -1,6 +1,6 @@
 {
-  "name": "Nail instructor study guide",
-  "short_name": "Study Guide",
+  "name": "NC Nail Instructor Exam",
+  "short_name": "NC Nail Exam",
   "id": "/nc-nail-instructor-study/new/",
   "start_url": "./index.html",
   "scope": "./",

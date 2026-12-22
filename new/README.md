@@ -55,3 +55,7 @@ Checks: `node tests/check-data.js`, `node tests/scorer.test.js`, and `npm instal
 - The questions are original. They are not real exam questions.
 - The completeness score is ours. Prov does not publish how it weighs each line.
 - Not made or approved by Prov, NIC, Milady or the Board. See `NOTICE` one folder up for credits.
+
+## The bottle on the Today screen
+
+`js/bottle.js` is built from `tools/bottle/` with a trimmed three.js 0.170.0 (MIT, see `licenses/three-MIT.txt`). It loads after the page is idle, draws only while something moves, and fills as topics are passed. To rebuild it, see the note at the top of `tools/bottle/build.mjs`.
