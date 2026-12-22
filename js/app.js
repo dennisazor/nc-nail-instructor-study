@@ -59,6 +59,7 @@
       <ul class="swatches" aria-label="The 12 topics">${ORDER.map(t => `<li><a href="#topic-${t.id}" aria-label="Topic ${t.n}, ${esc(t.name)}. ${state(t)}">${nail(t)}${t.n}</a></li>`).join("")}</ul>
       <div class="next"><h2>${esc(say[0])}</h2><p>${esc(say[1])}</p><a class="btn main" href="${n.href}">${say[2]}</a></div></div></section>
       <div class="wrap page">
+      ${test() && testOpen() ? `<div class="panel pink"><h2>Your practice test is still open</h2><p>The clock keeps running, so go back soon.</p><a class="btn main" href="#test-run">Go back to it</a></div>` : loadRun() && !run.done ? `<div class="panel pink"><h2>You have a quiz open</h2><p>${esc(run.title)}, question ${run.i + 1} of ${run.items.length}.</p><a class="btn main" href="#quiz-run">Go back to it</a></div>` : ""}
       ${dn ? `<div class="panel"><h2>${plural(dn, "question")} to look at again</h2><p>These are ones you missed. A few minutes now makes them stick.</p><button class="btn main" data-do="review">Start the review</button></div>` : ""}
       <h2>How this works</h2><ol class="track"><li class="${phase >= 1 ? "on" : ""}"><b>Learn</b>Short lessons, then say it back</li><li class="${phase >= 2 ? "on" : ""}"><b>Topic quiz</b>Opens when the topic is learned</li><li class="${phase >= 3 ? "on" : ""}"><b>Full test</b>Opens when all 12 are passed</li></ol>
       <h2>The hands-on exam</h2><p>The practical is a separate test: a lecture and a demonstration you plan yourself. Study the finished example first, then build and score your own.</p><p><a class="btn" href="#practical">Open the practical</a></p>
@@ -114,14 +115,18 @@
 
   /* ---------- Quizzes ---------- */
   let run = null;
+  // A quiz in progress is saved after every tap, so closing the app does not lose it.
+  const keepRun = () => S.set("quiz.now", run && !run.done ? { ...run, at: Date.now() } : null);
+  const loadRun = () => { const r = S.get("quiz.now"); if (!run && r && r.items && r.items.every(x => Q[x.id]) && r.items[r.i]) run = r; return run; };
   const fresh = (qs, n) => shuffle(qs).sort((a, b) => { const s = q => { const r = S.get("q." + q.id); return !r || !r.at ? 0 : r.last === false ? 1 : 2; }; return s(a) - s(b) || ((S.get("q." + a.id) || {}).at || 0) - ((S.get("q." + b.id) || {}).at || 0); }).slice(0, n);
   const deal = q => ({ id: q.id, order: shuffle([0, 1, 2, 3]), pick: null });
   // Spread a topic quiz across its lessons, so one quiz cannot skip a lesson.
   function spread(t, n) { const by = t.lessons.map(l => fresh(t.qs.filter(q => q.l === l.id), 99)), out = []; for (let k = 0; out.length < n && k < 20; k++) by.forEach(b => b[k] && out.length < n && out.push(b[k])); return shuffle(out); }
-  function start(mode, title, qs, extra) { run = { mode, title, items: qs.map(deal), i: 0, right: 0, done: false, ...extra }; location.hash === "#quiz-run" ? render() : /^#quiz-/.test(location.hash) ? location.replace("#quiz-run") : location.hash = "#quiz-run"; }
+  function start(mode, title, qs, extra) { run = { mode, title, items: qs.map(deal), i: 0, right: 0, done: false, ...extra }; keepRun(); location.hash === "#quiz-run" ? render() : /^#quiz-/.test(location.hash) ? location.replace("#quiz-run") : location.hash = "#quiz-run"; }
   function quizHub() {
     const n = todo(), dn = due().length, known = ORDER.filter(topicLearned), open = testOpen(), left = 12 - ORDER.filter(topicDone).length;
     return page(`<h1>Quiz</h1><p>Quizzes open after you learn, so every question is about something you have already seen.</p>
+      ${loadRun() && !run.done ? `<div class="panel pink"><h2>Pick up where you left off</h2><p>${esc(run.title)}, question ${run.i + 1} of ${run.items.length}.</p><a class="btn main" href="#quiz-run">Go back to it</a></div>` : ""}
       <div class="panel"><h2>Review what you missed</h2><p>${dn ? `${plural(dn, "question")} ready now.` : inReview() ? "Nothing is due right now. Missed questions come back here on a schedule." : "Questions you miss will come back here until they stick."}</p>${dn ? `<button class="btn main" data-do="review">Start the review</button>` : ""}</div>
       <h2>Topic quizzes</h2><ol class="list">${ORDER.map(t => { const L = topicLearned(t), z = quizOf(t); return `<li>${L ? `<a class="item" href="#quiz-${t.id}">` : `<a class="item" href="#topic-${t.id}">`}${nail(t)}<span class="grow"><b>${esc(t.name)}</b><span class="soft small">${L ? z.best !== undefined ? `Best: ${z.best} percent` : "Ready to take" : "Learn this topic first"}</span></span><span class="tag ${topicDone(t) ? "ok" : L ? "go" : ""}">${topicDone(t) ? "Passed" : L ? "Start" : "Closed"}</span></a></li>`; }).join("")}</ol>
       ${known.length > 1 ? `<h2>Mixed practice</h2><p>20 questions from the ${known.length} topics you have learned, mixed together. Mixing makes it stick better than one topic at a time.</p><button data-do="mixed">Start mixed practice</button>` : ""}
@@ -133,7 +138,7 @@
     return `<p class="stem" id="stem">${esc(q.q)}</p><div class="opts" role="group" aria-labelledby="stem">${it.order.map((k, n) => `<button data-do="${o.act}" data-n="${n}" ${o.show ? `disabled class="${k === 0 ? "right" : it.pick === n ? "wrong" : ""}"` : `aria-pressed="${it.pick === n}"`}>${esc(q.opts[k])}</button>`).join("")}</div>`;
   }
   function quizRun() {
-    if (!run) return quizHub(); if (run.done) return quizEnd(); const it = run.items[run.i], q = Q[it.id], ans = it.pick !== null, ok = ans && it.order[it.pick] === 0;
+    if (!loadRun()) return quizHub(); if (run.done) return quizEnd(); const it = run.items[run.i], q = Q[it.id], ans = it.pick !== null, ok = ans && it.order[it.pick] === 0;
     return page(`<p class="small soft">${esc(run.title)}, question ${run.i + 1} of ${run.items.length}</p><div class="bar" aria-hidden="true"><i style="width:${(run.i + (ans ? 1 : 0)) / run.items.length * 100}%"></i></div><h1 class="skip">Question ${run.i + 1}</h1>${question(it, { act: "answer", show: ans })}
       <div aria-live="polite">${ans ? `<div class="why ${ok ? "ok" : "no"}"><b>${ok ? "Right" : "Not quite"}</b><p>${esc(q.why)}</p></div><div class="row"><button class="btn main" id="nextq" data-do="nextq">${run.i + 1 < run.items.length ? "Next question" : "See how you did"}</button>${LESSON[q.l] ? `<a class="btn quiet" href="#lesson-${q.l}">Read the lesson</a>` : ""}</div>` : ""}</div>`);
   }
@@ -146,7 +151,8 @@
 
   /* ---------- Full practice test ---------- */
   const TEST = { n: 85, min: 90, mix: { 1: 28, 2: 28, 3: 29 } };
-  const test = () => S.get("test.now", null);
+  // If an update ever removes a question, an open test goes on without it.
+  const test = () => { const T = S.get("test.now", null); if (!T || !Array.isArray(T.items)) return null; const items = T.items.filter(x => Q[x.id]); return items.length ? { ...T, items, i: Math.min(T.i, items.length - 1) } : null; };
   function dealTest() {
     const out = []; [1, 2, 3].forEach(d => { const ls = shuffle(FLOW.filter(l => TOPIC[l.t].dom === d)), by = ls.map(l => fresh(TOPIC[l.t].qs.filter(q => q.l === l.id), 99).slice(0, l.book ? 1 : 9)), got = []; for (let k = 0; got.length < TEST.mix[d] && k < 20; k++) by.forEach(b => b[k] && got.length < TEST.mix[d] && got.push(b[k])); out.push(...got); });
     return shuffle(out).map(deal).map(x => ({ id: x.id, o: x.order.join(""), p: null }));
@@ -176,7 +182,7 @@
     S.set("test.log." + at, rec); S.remove("test.now"); ending = false; result = { ...rec, items }; location.hash = "#test-result";
   }
   function testResult() {
-    const last = S.keys("test.log.").sort().pop(), r = result || (last && S.get(last)); if (!r) return testHub(); const ls = {}; r.wrong.forEach(id => ls[Q[id].l] = (ls[Q[id].l] || 0) + 1);
+    const last = S.keys("test.log.").sort().pop(); let r = result || (last && S.get(last)); if (!r) return testHub(); const ls = {}; r = { ...r, wrong: r.wrong.filter(id => Q[id]) }; r.wrong.forEach(id => ls[Q[id].l] = (ls[Q[id].l] || 0) + 1);
     return page(`<h1>${r.pct >= 90 ? "That is a strong pass" : r.pct >= PASS ? "That is a pass" : "Not there yet, and now you know where"}</h1><div class="score"><span class="big">${r.pct}%</span><span>${r.right} of ${r.n} right in ${plural(r.min, "minute")}. The real test needs 85.</span></div>
       <h2>By part</h2>${DOMAINS.map((d, i) => { const [a, b] = r.dom[i], p = Math.round(a / b * 100); return `<p style="margin:0"><b>${esc(d.name)}</b>: ${a} of ${b}</p><div class="bar"><i style="width:${p}%"></i></div>`; }).join("")}
       ${r.wrong.length ? `<h2>Lessons to read again</h2><ul class="list">${Object.entries(ls).sort((a, b) => b[1] - a[1]).map(([l, n]) => `<li><a class="item" href="#lesson-${l}"><span class="grow"><b>${esc(LESSON[l].name)}</b>${esc(LESSON[l].idea)}</span><span class="tag">${n} missed</span></a></li>`).join("")}</ul>
@@ -202,10 +208,10 @@
   const rules = () => page(`${back("#exam", "The exam")}<h1>North Carolina rules</h1><p>${esc(EXTRA.note)}</p><dl>${EXTRA.points.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl><button data-do="ncquiz">Quiz me on these</button><details style="margin-top:20px"><summary>Where this comes from</summary>${src([...new Set(EXTRA.points.map(p => p[2]))])}</details>`);
   const KINDS = { official: "The exam itself", rule: "Laws and safety agencies", guide: "Teaching references", retired: "Older or different exams, for cross-checking only", reported: "What people report, not official", coach: "Coaching" };
   const sources = () => page(`${back("#exam", "The exam")}<h1>Sources and credits</h1><p>Each lesson lists its own sources at the bottom. This is the full set.</p>${Object.entries(KINDS).map(([k, n]) => { const ids = Object.keys(SOURCES).filter(i => SOURCES[i].kind === k); return ids.length ? `<h2>${n}</h2>${src(ids)}` : ""; }).join("")}
-    <h2>Credits</h2><p>The guided order and the map of how topics connect are ideas from <a href="https://github.com/KnowifyLab/Understand-Anything" target="_blank" rel="noopener noreferrer">Understand-Anything</a> (MIT License, copyright 2026 Yuxiang Lin and Infinite Universe, Inc.). None of its code is used here.</p><p>The review schedule is adapted from DeepTutor by HKUDS (Apache License 2.0).</p><p>This is a private study aid. It is not made or approved by Prov, NIC, Milady or the Board.</p>`);
+    <h2>Credits</h2><p>The guided order and the map of how topics connect are ideas from <a href="https://github.com/KnowifyLab/Understand-Anything" target="_blank" rel="noopener noreferrer">Understand-Anything</a> (MIT License, copyright 2026 Yuxiang Lin and Infinite Universe, Inc.). None of its code is used here.</p><p>The review schedule is adapted from DeepTutor by HKUDS (Apache License 2.0).</p><p>This is a personal study aid. It is not made or approved by Prov, NIC, Milady or the Board.</p>`);
   const SAVE = { device: "Saved on this device", saved: "Saved", saving: "Saving", retry: "Saved on this device. Trying to sync", off: "Not saving. This browser blocks storage" };
   const backup = () => page(`${back("#exam", "The exam")}<h1>Saving and backup</h1><p>Right now: <b>${SAVE[S.status()]}</b>.</p><p>${S.status() === "device" || S.status() === "off" ? "Your progress lives in this browser. If you change phones or clear the browser, use the backup below." : "Your progress is saved to your own private space, so it follows you when you open this page on another device."}</p>
-    <h2>Copy a backup</h2><p>This copies everything: lessons, scores and lesson plans. Paste it somewhere safe.</p><button class="btn main" data-do="copybackup">Copy my backup</button><h2>Bring a backup in</h2><label for="restore">Paste it here</label><textarea id="restore"></textarea><div class="row"><button data-do="restore">Add it to this device</button></div>`);
+    <h2>Put it on your home screen</h2><p>On an iPhone, open the guide in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. On Android, open it in Chrome, tap the menu, then <b>Add to Home screen</b>.</p><p>Then always open it from that icon. A phone can keep the icon's progress apart from the browser's, so pick one and stick with it.</p><h2>Make a backup</h2><p>This saves everything: lessons, scores and lesson plans. Do it once a week, and keep it somewhere safe, such as your email or files.</p><div class="row"><button class="btn main" data-do="filebackup">Save a backup file</button><button data-do="copybackup">Copy it as text</button></div><h2>Bring a backup in</h2><p>Nothing gets erased. The newest copy of each item is kept.</p><label for="restorefile">Choose the file</label><input type="file" id="restorefile" accept=".json,.txt,application/json,text/plain"><label for="restore">Or paste it here</label><textarea id="restore"></textarea><div class="row"><button data-do="restore">Add it to this device</button></div>`);
 
   /* ---------- Routing ---------- */
   const VIEWS = { home, learn, terms, quiz: quizHub, "quiz-run": quizRun, test: testHub, "test-run": testRun, "test-result": testResult, exam, coverage, rules, sources, backup };
@@ -224,6 +230,12 @@
   let tt = 0; const toast = m => { const el = $("#toast"); el.textContent = m; clearTimeout(tt); tt = setTimeout(() => el.textContent = "", 3500); };
   async function copy(text, ok) { try { await navigator.clipboard.writeText(text); toast(ok); } catch (e) { const a = document.createElement("textarea"); a.value = text; document.body.append(a); a.select(); let y = false; try { y = document.execCommand("copy"); } catch (x) {} a.remove(); toast(y ? ok : "Copying is blocked in this browser."); } }
 
+  async function saveFile(name, text, type) {
+    if (window.claude && window.claude.use) { const dl = await window.claude.use("downloads"); if (!dl) throw new Error("no downloads"); return dl.save({ filename: name, data: new Blob([text], { type }) }); }
+    const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  }
+  const bringIn = t => { try { S.restore(t.trim()); render(); toast("Your backup was added."); } catch (e) { toast("That is not a backup from this guide."); } };
+
   const DO = {
     detail: b => { S.set("set.detail", b.dataset.v); render(); }, tell: b => { told = b.dataset.id; render(); $("#recall").scrollIntoView({ block: "nearest" }); $("[data-do=got]").focus({ preventScroll: true }); },
     got: b => { const l = LESSON[b.dataset.id]; if (!learned(l.id)) S.set("l." + l.id, 1); told = ""; location.hash = after(l).href; },
@@ -231,18 +243,19 @@
     review: () => { const d = due().slice(0, 20); d.length ? start("review", "Review", d) : toast("Nothing is due right now."); },
     mixed: () => start("mixed", "Mixed practice", shuffle(fresh(ORDER.filter(topicLearned).flatMap(t => t.qs), 20))), ncquiz: () => start("nc", "North Carolina rules", shuffle(Object.values(Q).filter(q => q.l === "nc"))),
     retake: b => { start("topic", TOPIC[b.dataset.id].name, spread(TOPIC[b.dataset.id], 10), { t: b.dataset.id }); },
-    answer: b => { const it = run.items[run.i]; if (it.pick !== null) return; it.pick = +b.dataset.n; const ok = it.order[it.pick] === 0; if (!it.again) mark(Q[it.id], ok, run.mode === "review"); if (!ok && run.mode === "review" && !it.again) run.items.push({ ...deal(Q[it.id]), again: true }); render(); const n = $("#nextq"); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); },
-    nextq: () => { if (run.i + 1 < run.items.length) run.i++; else { run.done = true; if (run.t) { const n = run.items.length, p = Math.round(run.items.filter(x => x.order[x.pick] === 0).length / n * 100), z = S.get("tq." + run.t, {}); S.set("tq." + run.t, { best: Math.max(z.best || 0, p), last: p, n: (z.n || 0) + 1 }); } } render(); window.scrollTo(0, 0); },
+    answer: b => { const it = run.items[run.i]; if (it.pick !== null) return; it.pick = +b.dataset.n; const ok = it.order[it.pick] === 0; if (!it.again) mark(Q[it.id], ok, run.mode === "review"); if (!ok && run.mode === "review" && !it.again) run.items.push({ ...deal(Q[it.id]), again: true }); keepRun(); render(); const n = $("#nextq"); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); },
+    nextq: () => { if (run.i + 1 < run.items.length) { run.i++; keepRun(); } else { run.done = true; if (run.t) { const n = run.items.length, p = Math.round(run.items.filter(x => x.order[x.pick] === 0).length / n * 100), z = S.get("tq." + run.t, {}); S.set("tq." + run.t, { best: Math.max(z.best || 0, p), last: p, n: (z.n || 0) + 1 }); } } keepRun(); render(); window.scrollTo(0, 0); },
     teststart: () => { const now = Date.now(); result = null; ending = false; S.set("test.now", { start: now, end: now + TEST.min * 6e4, i: 0, items: dealTest() }); location.hash = "#test-run"; }, testdrop: () => { S.remove("test.now"); render(); },
     testpick: b => { const T = { ...test() }; T.items = T.items.map((x, n) => n === T.i ? { ...x, p: +b.dataset.n } : x); S.set("test.now", T); render(); }, testgo: b => { ending = false; const g = $("#tgrid"); S.set("test.now", { ...test(), i: +b.dataset.n, grid: false }); render(); window.scrollTo(0, 0); },
     testflag: () => { const T = { ...test() }; T.items = T.items.map((x, n) => n === T.i ? { ...x, f: x.f ? 0 : 1 } : x); S.set("test.now", T); render(); }, testask: () => { ending = true; render(); }, testkeep: () => { ending = false; render(); }, testend: finish,
-    copybackup: () => copy(S.backup(), "Backup copied."), restore: () => { try { S.restore($("#restore").value.trim()); render(); toast("Your backup was added."); } catch (e) { toast("That is not a backup from this guide."); } }
+    filebackup: async () => { const d = new Date(), n = `nail-study-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`; try { await saveFile(n, S.backup(), "application/json"); toast("Backup saved."); } catch (e) { toast("The file could not be saved here. Copy it as text."); } },
+    copybackup: () => copy(S.backup(), "Backup copied."), restore: () => bringIn($("#restore").value)
   };
   document.addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b && DO[b.dataset.do]) DO[b.dataset.do](b); const a = e.target.closest('a[href^="#quiz-"]'); if (a && a.getAttribute("href") === location.hash) render(); if (e.target.closest(".skip[href]")) app.focus(); });
   document.addEventListener("input", e => { if (e.target.id === "find") { find = e.target.value; $("#found").innerHTML = search(find); } });
-  document.addEventListener("change", e => { if (e.target.id === "exam-date") { S.set("set.exam", e.target.value); toast(e.target.value ? "Test date saved." : "Test date removed."); } });
+  document.addEventListener("change", e => { if (e.target.id === "restorefile" && e.target.files[0]) { const r = new FileReader(); r.onload = () => bringIn(String(r.result)); r.readAsText(e.target.files[0]); } if (e.target.id === "exam-date") { S.set("set.exam", e.target.value); toast(e.target.value ? "Test date saved." : "Test date removed."); } });
   window.addEventListener("hashchange", render);
-  const App = window.App = { esc, page, back, src, toast, copy, render, VIEWS, DO, $, plural, after: [], ready: false, SAVE, _: { Q, TOPIC, FLOW, ORDER, todo, due, test, dealTest, learned, topicDone, testOpen, run: () => run } };
+  const App = window.App = { esc, page, back, src, toast, copy, saveFile, render, VIEWS, DO, $, plural, after: [], ready: false, SAVE, _: { Q, TOPIC, FLOW, ORDER, todo, due, test, dealTest, learned, topicDone, testOpen, run: () => run } };
   const status = () => { $("#save").textContent = SAVE[S.status()]; }; S.on(s => { status(); if (s === "changed") { const a = document.activeElement; if (!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && !/^#(quiz-run|test-run|prac-build|prac-rehearse)/.test(location.hash)) render(); } });
   document.addEventListener("DOMContentLoaded", () => { status(); render(); App.ready = true; S.connect(window.claude).then(ok => { status(); if (ok && location.hash === "#backup") render(); }); });
 })();

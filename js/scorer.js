@@ -1,5 +1,5 @@
 // Scores a lesson plan for COMPLETENESS. It checks that the parts are there and look usable.
-// It cannot judge how she teaches, and it is not Prov's score. No network, no AI: every rule is below.
+// It cannot judge how someone teaches, and it is not Prov's score. No network, no AI: every rule is below.
 (function (root) {
   const str = v => typeof v === "string" ? v.trim() : "";
   const words = s => (str(s).toLowerCase().match(/[a-z0-9'’]+/g) || []);
@@ -103,7 +103,7 @@
     const sl = hit(allText({ a: p.l_obj, b: p.l_outline, c: p.l_sum })), sd = hit(allText({ a: p.d_obj, b: p.d_steps, c: p.d_sum }));
     add("Both plans", tw.length ? (sl ? "d_obj" : "l_obj") : "topic", "2.3", "Both plans stay on your topic", 2, tw.length ? (sl + sd) / 2 : 0, [tw.length ? "Use the topic's name in the objectives, outline or summary of both plans." : "Write your topic first."]);
 
-    // Things that can cost her on the day, whatever the score.
+    // Things that can cost points on the day, whatever the score.
     const all = allText(p), flags = [], F = (f, m) => f && flags.push(m);
     if (el || flag(all, /\b(power ?point|projector|you ?tube|laptop|tablet|slide ?show)\b/i)) flags.push("No electronics of any kind are allowed, so take out the electronic aid and use a poster, chart, model or real tool.");
     F(flag(all, /\b(sprays?|aerosols?|spray bottles?)\b/i), "Disinfectant sprays and aerosols are not allowed. Bring EPA-registered wipes.");

@@ -1,6 +1,6 @@
 // The practical: how it runs, the worked example, the plan builder and scorer, the rehearsal timer and day-of list.
 (function () {
-  const { esc, page, back, src, toast, copy, render, VIEWS, DO, $, plural } = window.App, S = window.Store, P = window.PRACTICAL, EX = P.example.plan, LINE = {};
+  const { esc, page, back, src, toast, copy, saveFile, render, VIEWS, DO, $, plural } = window.App, S = window.Store, P = window.PRACTICAL, EX = P.example.plan, LINE = {};
   P.lines.forEach(l => LINE[l.id] = l);
   // [field, label, type, what to write, scored line, why it earns points]
   const FIELDS = {
@@ -123,19 +123,16 @@
   async function word() {
     const d = cur().data, name = (d.topic || "lesson").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "lesson";
     const doc = `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Lesson plans</title><style>body{font:12pt Calibri,Arial,sans-serif}h1{font-size:18pt}h2{font-size:13pt;margin:14pt 0 4pt}td,th{vertical-align:top;text-align:left}</style></head><body>${planText(d, true)}</body></html>`;
-    try {
-      const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
-      if (dl) { await dl.save({ filename: name + "-plans.doc", data: new Blob([doc], { type: "application/msword" }) }); toast("Saved. Open it in Word to print."); return; }
-      if (window.claude && window.claude.use) throw new Error("no downloads");
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + doc], { type: "application/msword" })); a.download = name + "-plans.doc"; document.body.append(a); a.click(); a.remove(); toast("Saved. Open it in Word to print.");
-    } catch (e) { toast("The file could not be saved here. Use Copy as text."); }
+    try { await saveFile(name + "-plans.doc", "\ufeff" + doc, "application/msword"); toast("Saved. Open it in Word to print."); } catch (e) { toast("The file could not be saved here. Use Copy as text."); }
   }
   const upd = fn => { const p = cur(), d = { ...p.data }; fn(d); save(p, d); }, rowsOf = (d, f) => (d[f] && d[f].length ? d[f] : [{ m: "", t: "", d: "" }]).map(r => ({ ...r }));
 
   /* ---------- Rehearsal ---------- */
-  let T = null, iv = 0; const CHECK = P.lines.filter(l => l.part !== "plan");
+  let T = S.get("timer.now", null), iv = 0; const CHECK = P.lines.filter(l => l.part !== "plan");
   const elapsed = () => T ? T.used + (T.on ? (Date.now() - T.from) / 1000 : 0) : 0;
   function rehearse() {
+    S.set("timer.now", T); // the clock goes on if the app is closed in the middle
+    if (T && !T.check && !P.stages[T.n]) T = null;
     if (T && T.check) return checkView();
     const log = S.keys("reh.").map(k => S.get(k)).sort((a, b) => b.at - a.at);
     if (!T) return page(`${back("#practical", "The practical")}<h1>Rehearse out loud</h1><p>Set up a table, print your plan, and teach to an empty chair or a family member. Watches and phones are not allowed on the day, so put this screen across the room and get used to a clock you do not control.</p>
@@ -149,7 +146,7 @@
     c.textContent = (left < 0 ? "+" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0"); c.classList.toggle("warn", left <= 0 || !!warn);
     const cue = left <= 0 ? "Time. On the day you are stopped here." : warn ? `${s.warn} minute warning.` : s.floor && e < s.floor * 60 ? `Keep teaching. You need at least ${s.floor} minutes.` : s.floor ? `You are past ${s.floor} minutes. Close well, then say "I'm finished."` : ""; if ($("#cue").textContent !== cue) $("#cue").textContent = cue;
   }
-  let marks = {};
+  let marks = S.get("timer.marks", {});
   const checkView = () => page(`<h1>How was the delivery?</h1><p>No app can hear this for you. Be honest, or ask whoever watched. Better still, record a rehearsal on your phone and mark this while you watch.</p>${CHECK.map(l => `<div role="group" aria-label="${esc(l.name)}"><h3>${esc(l.name)}</h3><p class="hint">${esc(l.detail)}</p><div class="seg">${[["2", "Yes"], ["1", "Partly"], ["0", "No"]].map(([v, t]) => `<button data-do="tmark" data-id="${l.id}" data-v="${v}" aria-pressed="${marks[l.id] === v}">${t}</button>`).join("")}</div></div>`).join("")}<div class="row"><button class="btn main" data-do="tsave">Save this rehearsal</button><button class="btn quiet" data-do="tstop">Leave without saving</button></div>`);
   const go = n => { T = { ...(T || { times: {} }), n, used: 0, on: true, from: Date.now(), check: false }; }, bank = () => { if (T && P.stages[T.n]) T.times[P.stages[T.n].id] = elapsed(); };
 
@@ -173,10 +170,10 @@
     score: () => { scored = cur().id; render(); const r = $("#report"); r.scrollIntoView({ block: "start" }); r.focus({ preventScroll: true }); },
     jump: b => { const f = b.dataset.f; if (f !== "topic") tab = f[0]; render(); const el = $("#" + f) || $("#box-" + f); el.scrollIntoView({ block: "center" }); (el.matches("input,textarea") ? el : el.querySelector("input")).focus({ preventScroll: true }); },
     copyplan: () => copy(planText(cur().data), "Both plans copied."), word, copyask: () => copy(P.ask.map((a, i) => i + 1 + ". " + a).join("\n"), "Questions copied."),
-    tstart: b => { T = null; marks = {}; go(+b.dataset.n); render(); }, tpause: () => { if (T.on) { T.used = elapsed(); T.on = false; } else { T.on = true; T.from = Date.now(); } render(); },
-    tnext: () => { bank(); if (T.n < P.stages.length - 1) go(T.n + 1); else T.check = true; render(); window.scrollTo(0, 0); }, tstop: () => { T = null; marks = {}; render(); window.scrollTo(0, 0); }, tcheck: () => { T = { times: {}, check: true }; render(); window.scrollTo(0, 0); },
-    tmark: b => { marks[b.dataset.id] = b.dataset.v; const y = window.scrollY; b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); window.scrollTo(0, y); },
-    tsave: () => { const k = Object.keys(marks); if (k.length < CHECK.length) return toast(`${CHECK.length - k.length} left to mark.`); const m = s => s ? Math.round(s / 60) : 0, at = Date.now(); S.set("reh." + at, { at, pct: Math.round(k.reduce((n, i) => n + +marks[i], 0) / (CHECK.length * 2) * 100), low: k.filter(i => marks[i] !== "2"), lect: m(T.times.lect), demo: m(T.times.demo) }); T = null; marks = {}; render(); window.scrollTo(0, 0); toast("Rehearsal saved."); },
+    tstart: b => { T = null; marks = {}; S.set("timer.marks", {}); go(+b.dataset.n); render(); }, tpause: () => { if (T.on) { T.used = elapsed(); T.on = false; } else { T.on = true; T.from = Date.now(); } render(); },
+    tnext: () => { bank(); if (T.n < P.stages.length - 1) go(T.n + 1); else T.check = true; render(); window.scrollTo(0, 0); }, tstop: () => { T = null; marks = {}; S.set("timer.marks", {}); render(); window.scrollTo(0, 0); }, tcheck: () => { T = { times: {}, check: true }; render(); window.scrollTo(0, 0); },
+    tmark: b => { marks = { ...marks, [b.dataset.id]: b.dataset.v }; S.set("timer.marks", marks); const y = window.scrollY; b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); window.scrollTo(0, y); },
+    tsave: () => { const k = Object.keys(marks); if (k.length < CHECK.length) return toast(`${CHECK.length - k.length} left to mark.`); const m = s => s ? Math.round(s / 60) : 0, at = Date.now(); S.set("reh." + at, { at, pct: Math.round(k.reduce((n, i) => n + +marks[i], 0) / (CHECK.length * 2) * 100), low: k.filter(i => marks[i] !== "2"), lect: m(T.times.lect), demo: m(T.times.demo) }); T = null; marks = {}; S.set("timer.marks", {}); render(); window.scrollTo(0, 0); toast("Rehearsal saved."); },
     dayclear: () => { S.set("day", {}); render(); }
   });
   document.addEventListener("input", e => {

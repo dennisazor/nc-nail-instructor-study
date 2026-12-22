@@ -16,9 +16,18 @@ It works in this order: **learn** a topic, **say it back**, pass its **topic qui
 
 ## How to open it
 
-Download the code (green **Code** button, then **Download ZIP**), unzip it and open `index.html` in a browser. There is nothing to install. Progress is saved in that browser, and **The exam > Saving and backup** moves it to another device.
+Open **https://dennisazor.github.io/nc-nail-instructor-study/** on a phone or computer. No sign-in.
 
-This repository is private. Do not turn on GitHub Pages for it: on most plans a Pages site is open to anyone who has the address.
+**Put it on a home screen**
+
+- iPhone: open the address in Safari, tap Share, then Add to Home Screen.
+- Android: open the address in Chrome, tap the menu, then Add to Home screen.
+
+After that, always open it from the icon. A phone can keep the icon's progress apart from the browser's.
+
+## Saving
+
+Progress, scores and lesson plans are saved on the device, never sent anywhere. Phones can clear that storage, so make a backup once a week under **The exam > Saving and backup**. The same page brings a backup in on another device.
 
 ## How to change it
 

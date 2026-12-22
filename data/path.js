@@ -1,6 +1,6 @@
 // The learning path. Idea borrowed from Understand-Anything (MIT): put topics in an order where each one
 // rests on the ones before it, say in plain words why it comes next, and show how the topics connect.
-// PATH: topic id, the topics it builds on, why it comes here, and what she can do after it.
+// PATH: topic id, the topics it builds on, why it comes here, and what you can do after it.
 window.PATH = [
   { t:"1b", needs:[], why:"Start with the people you will teach. Every later choice, from the plan to the seating, is made for them.", then:"You can say how students take in new things and what adults expect from a class." },
   { t:"1a", needs:["1b"], why:"Now that you know your students, plan what they will be able to do. The objective drives everything after it.", then:"You can tell a syllabus, a course outline and a lesson plan apart, and write a measurable objective." },
