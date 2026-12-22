@@ -195,7 +195,7 @@
     return page(`${task(`<b id="left"></b>`, "#test", "Test")}<h1 class="vh">Question ${T.i + 1}</h1>${line((T.items.length - left) / T.items.length, "test")}
       ${ending ? `<section class="ask" id="ending" tabindex="-1" style="margin-top:.5rem"><h2>Finish the test?</h2><p>${left ? `You haven't answered ${plural(left, "question")}. A blank counts as wrong.` : "You've answered every question. You'll see your score next."}</p></section>` : `<p class="eyebrow">Question ${T.i + 1} of ${T.items.length}${T.items[T.i].f ? ", flagged" : ""}</p>${question(it, { act: "testpick" })}`}
       <div class="list"><details ${T.grid ? "open" : ""} id="tgrid"><summary>All questions<span class="soft small">${left} left</span></summary><div class="grid">${T.items.map((x, n) => `<button data-do="testgo" data-n="${n}" class="${x.p !== null ? "done" : ""}${n === T.i ? " now" : ""}${x.f ? " flag" : ""}" aria-label="Question ${n + 1}${x.p !== null ? ", answered" : ""}${x.f ? ", flagged" : ""}">${n + 1}</button>`).join("")}</div></details></div>
-      ${ending ? "" : `<button class="btn text" data-do="testask">Finish the test now</button>`}`);
+      ${ending ? "" : T.i < T.items.length - 1 ? `<button class="btn text" data-do="testask">Finish the test now</button>` : ""}`);
   }
   let ending = false, result = null;
   function finish() {

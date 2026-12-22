@@ -3,9 +3,11 @@
 // was changed, and the newest copy of each item wins, so two devices never wipe each other out.
 (function () {
   // Each plan is its own saved document (documents are capped at 256 KB). Everything else shares one.
-  const KEY = "ncnail.look", group = k => k.startsWith("plan.") ? k : "progress", groups = () => new Set(Object.keys(data).map(group));
+  const KEY = "ncnail.look", FIRST = "ncnail.none", group = k => k.startsWith("plan.") ? k : "progress", groups = () => new Set(Object.keys(data).map(group));
   let data = {}, local = true, cloud = null, status = "device", timer = 0, busy = false, again = false; const dirty = new Set(), subs = [];
-  try { data = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { data = {}; }
+  // This version keeps its own progress. The first time it opens, it starts from a copy of what the first
+  // version saved on this device. It only ever reads that copy, so nothing here can change the first version.
+  try { const mine = localStorage.getItem(KEY); data = JSON.parse((mine === null ? localStorage.getItem(FIRST) : mine) || "{}") || {}; } catch (e) { data = {}; }
   const tell = s => { if (s !== "changed") status = s; subs.forEach(f => f(s)); };
   // Another tab may have saved since we last looked, so take in its changes before writing.
   function keep() { try { try { merge(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* unreadable: write ours */ } localStorage.setItem(KEY, JSON.stringify(data)); local = true; } catch (e) { local = false; } }

@@ -62,7 +62,7 @@
   function runDay() {
     if (!S.get("read.run")) setTimeout(() => S.set("read.run", 1), 4000);
     const part = { plan: "Your written plans", lecture: "The lecture", demo: "The demonstration" };
-    return page(`${back("#practical", "Practical")}<h1>How the day runs</h1><p class="intro">It takes 90 minutes in all. Someone tells you when each part starts.</p>
+    return page(`${back("#practical", "Practical")}<h1>How the day runs</h1><p class="intro">Prov lists 90 minutes in all, and the timed parts add up to 80. Someone tells you when each part starts.</p>
       <ul class="list">${P.stages.map(s => timed(s.min, esc(s.name), esc(s.note))).join("")}</ul>
       <h2>What you must do</h2><ul class="points">${P.must.map(m => `<li>${esc(m[0])}</li>`).join("")}</ul><h2>What isn't allowed</h2><ul class="points">${P.never.map(m => `<li>${esc(m[0])}</li>`).join("")}</ul>
       <h2>The 21 lines you're scored on</h2><p>The names are NIC's. Some of the detail under each comes from an older NIC bulletin that's no longer in use, so treat it as coaching.</p>
@@ -110,7 +110,7 @@
     return page(`${back("#practical", "Practical")}<h1>Your plans</h1>
       <div class="pick"><select id="pick" aria-label="Choose a plan">${ps.map((x, i) => `<option value="${x.id}" ${x.id === p.id ? "selected" : ""}>${esc(nameOf(x, i))}</option>`).join("")}</select></div>
       <div class="links"><button class="btn text" data-do="plannew">New plan</button><button class="btn text" data-do="plandel">Delete this plan</button>${gone ? `<button class="btn text" data-do="planundo">Undo delete</button>` : ""}</div>
-      ${r ? report(r) : ""}
+      ${r ? report(r) : list([row({ act: "score", title: "Score my plans", sub: "See what's there and what's missing" })])}
       <label for="topic">Topic</label><p class="hint">Write it exactly as you were given it.</p><input id="topic" data-f="topic" value="${esc(d.topic || "")}"><p class="hint" id="haz" style="margin:.5rem 0 1.5rem">${hazHtml(d.topic)}</p>
       ${seg("btab", tab, [["l", "Lecture plan"], ["d", "Demonstration plan"]], "Which plan")}${FIELDS[tab][1].map(f => field(f, d)).join("")}
       <div class="btns" style="margin-top:2rem"><button class="btn main" data-do="score">Score my plans</button>${tab === "l" ? `<button class="btn" data-do="btab" data-v="d">Go to the demonstration plan</button>` : ""}</div>
